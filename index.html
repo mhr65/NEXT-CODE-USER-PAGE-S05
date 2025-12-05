@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NextCode Pro Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="modal-root"></div>
+
+  <div class="app-container">
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="logo-box">N</div>
+        <span style="font-weight:700; font-size:1.2rem; letter-spacing:1px">NEXTCODE</span>
+      </div>
+
+      <ul class="nav-menu">
+        <li class="nav-item active" onclick="navigate(event, 'painel')">
+          <i class="fa-solid fa-grid-2"></i> <span>Início</span>
+        </li>
+
+        <li class="nav-item" onclick="navigate(event, 'cursos')">
+          <i class="fa-solid fa-book-open"></i> <span>Cursos</span>
+        </li>
+
+        <!-- ============================= -->
+        <!-- NOVA ABA ADICIONADA: DESAFIOS -->
+        <!-- ============================= -->
+        <li class="nav-item" onclick="navigate(event, 'desafios')">
+          <i class="fa-solid fa-gamepad"></i> <span>Desafios</span>
+        </li>
+
+        <li class="nav-item" onclick="navigate(event, 'mentor')">
+          <i class="fa-solid fa-robot"></i> <span>IA Mentor</span>
+        </li>
+        <li class="nav-item" onclick="navigate(event, 'desempenho')">
+          <i class="fa-solid fa-chart-simple"></i> <span>Desempenho</span>
+        </li>
+        <li class="nav-item" onclick="navigate(event, 'ranking')">
+          <i class="fa-solid fa-trophy"></i> <span>Ranking</span>
+        </li>
+
+        <li class="nav-item" onclick="navigate(event, 'social')">
+        <i class="fa-solid fa-users"></i> <span>Social</span>
+        </li>
+
+        <li class="nav-item" onclick="navigate(event, 'certificados')">
+          <i class="fa-solid fa-certificate"></i> <span>Certificados</span>
+        </li>
+        <li class="nav-item" onclick="navigate(event, 'suporte')">
+          <i class="fa-solid fa-headset"></i> <span>Suporte</span>
+        </li>
+        <li class="nav-item" onclick="navigate(event, 'config')">
+          <i class="fa-solid fa-gear"></i> <span>Configuração</span>
+        </li>
+      </ul>
+
+      <div style="margin-top:auto; padding-top:20px; border-top:1px solid rgba(255,255,255,0.05)">
+  <div style="display:flex; align-items:center; gap:10px; color:var(--text-muted)">
+    <div style="width:32px; height:32px; background:#333; border-radius:50%"></div>
+    <small>Demo User</small>
+  </div>
+  <button class="btn btn-icon" style="margin-top:15px; width:100%; justify-content:flex-start" onclick="confirmLogout()">
+      <i class="fa-solid fa-right-from-bracket"></i> Sair (U.S.)
+  </button>
+</div>
+
+    </aside>
+
+    <main class="main-content">
+      
+      <!-- ========================================================= -->
+      <!-- TODAS AS TELAS ORIGINAIS — sem alterações em nenhuma linha -->
+      <!-- ========================================================= -->
+      
+      <section id="painel" class="screen active">
+        <header class="page-header">
+          <div><h2>Visão Geral (U.S.)</h2><p class="subtle">Seu resumo diário de aprendizado e evolução.</p></div>
+          <button class="btn btn-primary" onclick="navigate(null, 'cursos')">Continuar Estudando</button>
+        </header>
+        <div class="dashboard-grid">
+          <div class="card d-col-1 stat-card" style="align-items:center; text-align:center">
+             <div class="circle-chart" id="dashLevelChart" style="--pct: 0deg"><div class="circle-inner" id="dashLevel">Lvl 1</div></div>
+             <div style="margin-top:10px"><div class="stat-value" id="dashXP" style="font-size:1.5rem">0</div><div class="stat-label">Total XP</div></div>
+          </div>
+          <div class="card d-col-1 stat-card">
+            <div style="display:flex; justify-content:space-between"><i class="fa-solid fa-fire" style="color: #ff5e00; font-size:1.5rem"></i><small class="subtle">+2 hoje</small></div>
+            <div><div class="stat-value" id="dashStreak">0</div><div class="stat-label">Dias de Ofensiva</div></div>
+          </div>
+          <div class="card d-col-1 stat-card">
+            <div style="display:flex; justify-content:space-between"><i class="fa-solid fa-clock" style="color: var(--highlight); font-size:1.5rem"></i></div>
+            <div><div class="stat-value" id="dashActive">0</div><div class="stat-label">Cursos Ativos</div></div>
+          </div>
+          <div class="card d-col-1 stat-card">
+            <div style="display:flex; justify-content:space-between"><i class="fa-solid fa-trophy" style="color: gold; font-size:1.5rem"></i></div>
+            <div><div class="stat-value" id="dashRate">0%</div><div class="stat-label">Conclusão Global</div></div>
+          </div>
+          <div class="card d-col-4"> <h4 style="margin:0 0 16px 0">Cursos em Andamento</h4>
+            <div id="inProgressList" style="display:flex; gap:15px; flex-wrap:wrap">
+              </div>
+          </div>
+          <div class="card d-col-4"> <h4 style="margin:0 0 16px 0">Atividade Semanal (Minutos)</h4>
+            <div id="activityChart" style="height:140px; display:flex; align-items:flex-end; gap:12px; padding-bottom:5px"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="cursos" class="screen">
+        <header class="page-header">
+          <h2>Catálogo de Cursos(U.S.)</h2>
+          <input type="text" id="searchCourse" placeholder="🔍 Buscar curso ou linguagem..." class="chat-input" style="width:250px">
+        </header>
+        <p class="subtle" id="coursesCount" style="margin-bottom:15px"></p>
+        <div id="coursesGrid" class="courses-grid"></div>
+      </section>
+
+      <section id="mentor" class="screen">
+        <header class="page-header">
+          <h2>IA Mentor</h2>
+          <p class="subtle">Tire dúvidas de código, peça exemplos ou revise conceitos.</p>
+        </header>
+        
+        <div id="iaReport" class="card" style="margin-bottom:20px"></div>
+
+        <div class="chat-container">
+          <div id="chatHistory" class="chat-history">
+            <div class="chat-msg ai">Olá! Sou seu mentor de código. Como posso te ajudar hoje?</div>
+          </div>
+          <div class="chat-input-area">
+            <input type="text" id="chatInput" class="chat-input" placeholder="Digite sua dúvida de programação..." onkeypress="handleChatEnter(event)">
+            <button class="btn btn-primary" onclick="sendChat()">Enviar</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="desempenho" class="screen">
+        <header class="page-header"><h2>Métricas de Habilidade</h2></header>
+        <div class="dashboard-grid">
+          <div class="card d-col-2">
+            <h4 style="margin-bottom:20px">Proficiência por Linguagem (U.S.)</h4>
+            <div id="skillBarsArea"></div>
+          </div>
+          <div class="card d-col-2">
+            <h4 style="margin-bottom:20px">Estatísticas de Estudo (U.S.)</h4>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px">
+              <div style="padding:15px; background:rgba(255,255,255,0.03); border-radius:12px">
+                <div class="subtle">Total de Horas</div>
+                <div style="font-size:1.8rem; font-weight:bold" id="perfHours">0h</div>
+              </div>
+              <div style="padding:15px; background:rgba(255,255,255,0.03); border-radius:12px">
+                <div class="subtle">Aulas Concluídas</div>
+                <div style="font-size:1.8rem; font-weight:bold" id="perfLessons">0</div>
+              </div>
+              <div style="padding:15px; background:rgba(255,255,255,0.03); border-radius:12px">
+                <div class="subtle">Aproveitamento em Desafios</div>
+                <div style="font-size:1.8rem; font-weight:bold; color:var(--success)" id="perfAccuracy">0%</div>
+              </div>
+              <div style="padding:15px; background:rgba(255,255,255,0.03); border-radius:12px">
+                <div class="subtle">Progresso Global</div>
+                <div style="font-size:1.8rem; font-weight:bold" id="perfGlobal">0%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="ranking" class="screen">
+        <header class="page-header"><h2>Ranking Global (U.S.)</h2></header>
+        <div id="rankingList" class="card" style="max-width:600px"></div>
+      </section>
+
+      <section id="certificados" class="screen">
+        <header class="page-header"><h2>Meus Certificados (U.S.)</h2></header>
+        <div id="certsList" class="cards-container"></div>
+      </section>
+
+      <section id="suporte" class="screen">
+        <header class="page-header"><h2>Central de Ajuda (U.S.)</h2></header>
+        <div class="dashboard-grid" style="grid-template-columns: 1fr 1fr">
+          <div class="card">
+            <h4>Perguntas Frequentes (FAQ)</h4>
+            <input id="faqSearch" placeholder="Buscar dúvida..." class="chat-input" style="margin:10px 0" oninput="renderFAQ(this.value)" />
+            <div id="faqResults"></div>
+          </div>
+          <div class="card">
+            <h4>Abrir Chamado</h4>
+            <form id="supportForm" class="form-col" style="display:flex; flex-direction:column; gap:10px; margin-top:10px">
+              <input id="sup-subject" placeholder="Assunto" />
+              <textarea id="sup-message" rows="4" placeholder="Descreva seu problema..."></textarea>
+              <button type="button" class="btn btn-primary" onclick="sendSupport()">Enviar Solicitação</button>
+            </form>
+            <div style="margin-top:20px; padding-top:15px; border-top:1px solid rgba(255,255,255,0.05)">
+              <h4>Canais Oficiais</h4>
+              <p class="subtle"><i class="fa-solid fa-envelope"></i> email@nextcode.com</p>
+              <p class="subtle"><i class="fa-solid fa-phone"></i> (11) 99999-9999</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="config" class="screen">
+        <header class="page-header"><h2>Perfil & Configurações (U.S.)</h2></header>
+        <div class="card" style="max-width:500px">
+          <div class="form-col" style="display:flex; flex-direction:column; gap:15px">
+            <label class="subtle">Nome de Exibição</label><input id="cfgName" placeholder="Seu nome" />
+            <label class="subtle">Avatar (URL)</label><input id="cfgAvatar" placeholder="https://..." />
+            <label class="subtle">Bio</label><textarea id="cfgBio" placeholder="Sobre você..."></textarea>
+            
+            <h4 style="margin-top:20px">Redes Sociais</h4>
+            <input id="cfgSocial1" placeholder="LinkedIn URL" />
+            <input id="cfgSocial2" placeholder="GitHub URL" />
+            
+            <h4 style="margin-top:20px">Notificações</h4>
+            <label class="subtle"><input type="checkbox" checked /> Receber emails de progresso</label>
+            <label class="subtle"><input type="checkbox" /> Notificações de novos cursos</label>
+            
+            <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:20px">
+              <button class="btn btn-primary small" onclick="loadSettings()">Cancelar</button>
+              <button class="btn btn-primary" onclick="saveSettings()">Salvar Alterações</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="courseDetails" class="screen">
+        <button class="btn btn-primary small" onclick="navigate(null, 'cursos')" style="margin-bottom:15px">
+          <i class="fa-solid fa-arrow-left"></i> Voltar para Cursos
+        </button>
+        <header>
+          <h2 id="courseTitle" style="font-size:2rem; color:var(--highlight)"></h2>
+          <p id="courseDesc" class="subtle" style="font-size:1.1rem"></p>
+        </header>
+        
+        <div class="dashboard-grid" style="grid-template-columns: 2fr 1fr; margin-top:20px">
+          <div class="card">
+            <h4>Conteúdo do Curso</h4>
+            <div id="lessonsList" style="margin-top:15px"></div>
+          </div>
+          <div class="card" style="height:fit-content">
+            <h4>Status (U.S.)</h4>
+            <div id="courseMeta" style="margin-top:10px"></div>
+            <div style="margin-top:20px; border-top:1px solid rgba(255,255,255,0.1); padding-top:15px">
+               <button class="btn btn-primary" style="width:100%" onclick="alert('Continuando curso...')">Continuar Estudando</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="lessonView" class="screen">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px">
+          <button class="btn btn-primary small" onclick="navigate(null, 'courseDetails')">
+            <i class="fa-solid fa-arrow-left"></i> Voltar ao Curso
+          </button>
+          <span class="progress-pill" id="lessonSub">Módulo</span>
+        </div>
+
+        <h2 id="lessonTitle" style="margin-bottom:20px"></h2>
+        
+        <div class="card" style="min-height:400px; display:flex; flex-direction:column">
+          <div id="lessonContent" style="flex:1; line-height:1.6; font-size:1.05rem"></div>
+          
+          <div id="exerciseArea" style="margin-top:30px; border-top:1px solid rgba(255,255,255,0.1); padding-top:20px"></div>
+          
+          <div style="display:flex; gap:12px; margin-top:30px; justify-content:flex-end">
+            <button class="btn btn-primary small" id="btnSkip" onclick="skipFeedback()">Pular Feedback</button>
+            <button class="btn btn-primary" id="btnComplete" onclick="markLessonCompleted()">Concluir Aula <i class="fa-solid fa-check"></i></button>
+          </div>
+        </div>
+      </section>
+
+
+
+<!-- ============================ -->
+<!--     ABA — DESAFIOS          -->
+<!-- ============================ -->
+<section id="desafios" class="screen">
+
+  <header class="page-header">
+    <h2>Desafios de Programação (U.S.)</h2>
+    <p class="subtle">Escolha um desafio, veja os detalhes e envie sua solução!</p>
+  </header>
+
+  <!-- Barra de XP -->
+  <div class="progresso-wrapper">
+    <span class="progresso-texto">XP Total: <span id="xp-total">0 XP</span></span>
+    <div class="progresso-bar">
+      <div id="progresso-fill"></div>
+    </div>
+  </div>
+
+  <div class="desafios-container">
+
+    <!-- Card Fácil -->
+    <div class="desafio-card" data-xp="40" data-expanded="false">
+      <div class="desafio-header">
+        <h3>Gerador de Cumprimentos</h3>
+        <span class="tag fácil">Fácil</span>
+      </div>
+
+      <p class="descricao">
+        Crie uma função que gere cumprimentos aleatórios.
+      </p>
+
+      <p class="challenge-full">
+        Crie uma função em JavaScript que:
+        <br>• Gere frases de cumprimentos aleatórios
+        <br>• Retorne e exiba para o usuário
+      </p>
+
+      <div class="desafio-footer">
+        <button class="toggle-btn"><i class="fa-solid fa-chevron-down"></i> Ver mais</button>
+        <div class="file-actions">
+          <button class="upload-btn"><i class="fa-solid fa-paperclip"></i> Anexar arquivo
+            <input type="file" class="file-input" hidden>
+          </button>
+          <button class="delete-file-btn"><i class="fa-solid fa-trash"></i></button>
+          <span class="status-icons"><i class="icon not-sent">📄</i></span>
+        </div>
+        <button class="finish-btn">Concluir desafio</button>
+      </div>
+    </div>
+
+    <!-- Card Intermediário -->
+    <div class="desafio-card" data-xp="60" data-expanded="false">
+      <div class="desafio-header">
+        <h3>Tartaruga Programadora</h3>
+        <span class="tag médio">Intermediário</span>
+      </div>
+
+      <p class="descricao">
+        Use gráficos tipo Turtle para desenhar formas.
+      </p>
+
+      <p class="challenge-full">
+        Utilize a biblioteca Turtle para:
+        <br>• Iniciar tela gráfica
+        <br>• Criar formas
+        <br>• Alterar cores e velocidade
+      </p>
+
+      <div class="desafio-footer">
+        <button class="toggle-btn"><i class="fa-solid fa-chevron-down"></i> Ver mais</button>
+        <div class="file-actions">
+          <button class="upload-btn"><i class="fa-solid fa-paperclip"></i> Anexar arquivo
+            <input type="file" class="file-input" hidden>
+          </button>
+          <button class="delete-file-btn"><i class="fa-solid fa-trash"></i></button>
+          <span class="status-icons"><i class="icon not-sent">📄</i></span>
+        </div>
+        <button class="finish-btn">Concluir desafio</button>
+      </div>
+    </div>
+
+    <!-- Card Avançado -->
+    <div class="desafio-card" data-xp="50" data-expanded="false">
+      <div class="desafio-header">
+        <h3>Conversor de Expressões</h3>
+        <span class="tag difícil">Avançado</span>
+      </div>
+
+      <p class="descricao">
+        Converta expressões matemáticas para sintaxe válida.
+      </p>
+
+      <p class="challenge-full">
+        Crie um parser capaz de:
+        <br>• Transformar expressões com símbolos especiais
+        <br>• Retornar resultados válidos
+      </p>
+
+      <div class="desafio-footer">
+        <button class="toggle-btn"><i class="fa-solid fa-chevron-down"></i> Ver mais</button>
+        <div class="file-actions">
+          <button class="upload-btn"><i class="fa-solid fa-paperclip"></i> Anexar arquivo
+            <input type="file" class="file-input" hidden>
+          </button>
+          <button class="delete-file-btn"><i class="fa-solid fa-trash"></i></button>
+          <span class="status-icons"><i class="icon not-sent">📄</i></span>
+        </div>
+        <button class="finish-btn">Concluir desafio</button>
+      </div>
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- ============================ -->
+<!--         ABA SOCIAL          -->
+<!-- ============================ -->
+<section id="social" class="screen">
+  <header class="page-header">
+    <h2>Social (U.S.)</h2>
+    <p class="subtle">Conecte-se com amigos e participe de salas de estudo.</p>
+  </header>
+
+  <div class="social-container-upgrade">
+
+    <!-- PAINEL AMIGOS -->
+    <div class="panel friends-panel">
+      <h3>Meus Amigos</h3>
+      <div class="friend-list" id="existingFriends">
+        <div class="friend-card horizontal" data-expanded="false">
+          <div class="friend-avatar">👤</div>
+          <div class="friend-info">
+            <h4>Maria Silva</h4>
+            <div class="friend-actions">
+              <button class="chat-btn"><i class="fa-solid fa-comment"></i></button>
+              <button class="block-btn"><i class="fa-solid fa-ban"></i></button>
+              <button class="unblock-btn" style="display:none"><i class="fa-solid fa-unlock"></i></button>
+              <button class="delete-btn"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          </div>
+        </div>
+        <div class="friend-card horizontal" data-expanded="false">
+          <div class="friend-avatar">👤</div>
+          <div class="friend-info">
+            <h4>João Pereira</h4>
+            <div class="friend-actions">
+              <button class="chat-btn"><i class="fa-solid fa-comment"></i></button>
+              <button class="block-btn"><i class="fa-solid fa-ban"></i></button>
+              <button class="unblock-btn" style="display:none"><i class="fa-solid fa-unlock"></i></button>
+              <button class="delete-btn"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h3 style="margin-top:20px">Amigos para Adicionar</h3>
+      <div class="friend-list" id="addableFriends">
+        <div class="friend-card horizontal" data-expanded="false">
+          <div class="friend-avatar">👤</div>
+          <div class="friend-info">
+            <h4>Ana Costa</h4>
+            <div class="friend-actions">
+              <button class="add-btn"><i class="fa-solid fa-user-plus"></i> Adicionar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAINEL GRUPOS -->
+    <div class="panel groups-panel">
+      <div class="groups-header">
+        <h3>Meus Grupos</h3>
+        <button class="btn btn-primary" id="createGroupBtn"><i class="fa-solid fa-plus"></i> Criar Sala</button>
+      </div>
+      <div class="groups-grid" id="groupsList">
+        <div class="group-card">
+          <h4>Curso: JavaScript Básico</h4>
+          <p class="subtle">3 membros</p>
+          <button class="btn btn-secondary open-chat">Acessar Grupo</button>
+        </div>
+        <div class="group-card">
+          <h4>Curso: Python Intermediário</h4>
+          <p class="subtle">4 membros</p>
+          <button class="btn btn-secondary open-chat">Acessar Grupo</button>
+        </div>
+      </div>
+
+      <!-- Apenas histórico -->
+      <div class="group-chat hidden" id="groupChatContainer">
+        <h4 id="groupChatTitle"></h4>
+        <div class="chat-history" id="groupChatHistory"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- NOVA SEÇÃO LINKS EXTERNOS -->
+  <div class="panel external-links-panel" style="margin-top:20px;">
+    <h3>Links</h3>
+    <div class="links-grid">
+      <a href="#" target="_blank" class="external-link"><i class="fa-brands fa-github"></i> GitHub</a>
+      <a href="#" target="_blank" class="external-link"><i class="fa-brands fa-twitter"></i> Twitter</a>
+      <a href="#" target="_blank" class="external-link"><i class="fa-brands fa-facebook"></i> Facebook</a>
+      <a href="#" target="_blank" class="external-link"><i class="fa-solid fa-comments"></i> Fórum</a>
+      <a href="#" target="_blank" class="external-link"><i class="fa-brands fa-linkedin"></i> LinkedIn</a>
+    </div>
+  </div>
+
+</section>
+
+
+
+
+
+
+
+
+    </main>
+
+  </div> <!-- /app-container -->
+
+  <script src="scripts.js"></script>
+</body>
+</html>
